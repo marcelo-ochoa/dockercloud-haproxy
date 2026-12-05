@@ -71,12 +71,12 @@ class SpecsTestCase(unittest.TestCase):
                                },
                        }
         self.routes2 = {
-            'tmp_world': [{'container_name': 'tmp_world_2', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_world_2'},
-                          {'container_name': 'tmp_world_2', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_world_2'},
+            'tmp_world': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_world_1'},
                           {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_world_1'},
-                          {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_world_1'}],
-            'tmp_hello': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_hello_1'},
-                          {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_hello_1'}]}
+                          {'container_name': 'tmp_world_2', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_world_2'},
+                          {'container_name': 'tmp_world_2', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_world_2'}],
+            'tmp_hello': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_hello_1'},
+                          {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_hello_1'}]}
 
     def test_parse_service_aliases(self):
         self.assertEqual([], NewSpecs._parse_service_aliases({}))
@@ -115,16 +115,16 @@ class SpecsTestCase(unittest.TestCase):
         self.assertEqual(self.routes2, NewSpecs._parse_routes(details, self.links2))
 
         details = {'tmp_world': {'exclude_ports': ['80']}}
-        routes = {'tmp_world': [{'container_name': 'tmp_world_2', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_world_2'},
-                                {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_world_1'}],
-                  'tmp_hello': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_hello_1'},
-                                {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_hello_1'}]}
+        routes = {'tmp_world': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_world_1'},
+                                {'container_name': 'tmp_world_2', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_world_2'}],
+                  'tmp_hello': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_hello_1'},
+                                {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_hello_1'}]}
         self.assertEqual(routes, NewSpecs._parse_routes(details, self.links2))
 
         details = {'tmp_world': {'exclude_ports': ['80', '22']}}
         routes = {'tmp_world': [],
-                  'tmp_hello': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_hello_1'},
-                                {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_hello_1'}]}
+                  'tmp_hello': [{'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '80', 'addr': 'tmp_hello_1'},
+                                {'container_name': 'tmp_world_1', 'proto': 'tcp', 'port': '22', 'addr': 'tmp_hello_1'}]}
         self.assertEqual(routes, NewSpecs._parse_routes(details, self.links2))
 
         details = {'tmp_world': {'exclude_ports': ['80', '22']}, 'tmp_hello': {'exclude_ports': ['80']}}

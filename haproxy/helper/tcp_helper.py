@@ -31,10 +31,10 @@ def get_tcp_routes(details, routes, port, port_num):
     if port != port_num and port != port_num + "/ssl":
         return tcp_routes, routes_added
 
-    for _service_alias, routes in routes.iteritems():
+    for _service_alias, _routes in routes.items():
         tcp_ports = get_service_attribute(details, "tcp_ports", _service_alias)
         if tcp_ports and port in tcp_ports:
-            for route in routes:
+            for route in _routes:
                 if route["port"] == port_num:
                     address = "%s:%s" % (route["addr"], route["port"])
                     if address not in addresses_added:
@@ -97,7 +97,7 @@ def get_tcp_extra_settings(details, services):
         if extra_settings:
             settings = re.split(r'(?<!\\),', extra_settings)
             for s in settings:
-                setting = s.strip().replace("\,", ",")
+                setting = s.strip().replace(r"\,", ",")
                 if setting and setting not in setting_list:
                     setting_list.append(setting)
     return setting_list

@@ -16,7 +16,7 @@ def parse_extra_bind_settings(extra_bind_settings):
         for setting in settings:
             term = setting.split(":", 1)
             if len(term) == 2:
-                bind_dict[term[0].strip().replace("\,", ",")] = term[1].strip().replace("\,", ",")
+                bind_dict[term[0].strip().replace(r"\,", ",")] = term[1].strip().replace(r"\,", ",")
     return bind_dict
 
 
@@ -25,13 +25,13 @@ def parse_extra_frontend_settings(envvars):
     if isinstance(envvars, os._Environ) or isinstance(envvars, dict):
         frontend_settings_pattern = re.compile(r"^EXTRA_FRONTEND_SETTINGS_(\d{1,5})$")
         frontend_settings_file_pattern = re.compile(r"^EXTRA_FRONTEND_SETTINGS_FILE_(\d{1,5})$")
-        for k, v in envvars.iteritems():
+        for k, v in envvars.items():
             settings = []
             match = frontend_settings_pattern.match(k)
             file_match = frontend_settings_file_pattern.match(k)
             if match:
                 port = match.group(1)
-                settings.extend([x.strip().replace("\,", ",") for x in re.split(r'(?<!\\),', v.strip())])
+                settings.extend([x.strip().replace(r"\,", ",") for x in re.split(r'(?<!\\),', v.strip())])
             elif file_match:
                 port = file_match.group(1)
                 try:
@@ -54,7 +54,7 @@ def parse_additional_backend_settings(envvars):
     if isinstance(envvars, os._Environ) or isinstance(envvars, dict):
         additional_backend_pattern = re.compile(r"^ADDITIONAL_BACKEND_(\w+)$")
         additional_backend_file_pattern = re.compile(r"^ADDITIONAL_BACKEND_FILE_(\w+)$")
-        for k, v in envvars.iteritems():
+        for k, v in envvars.items():
             settings = []
             match = additional_backend_pattern.match(k)
             file_match = additional_backend_file_pattern.match(k)
@@ -69,7 +69,7 @@ def parse_additional_backend_settings(envvars):
                     logger.info("Error reading %s at '%s', error %s" % (k, v, e))
             elif match:
                 server = match.group(1)
-                settings.extend([x.strip().replace("\,", ",") for x in re.split(r'(?<!\\),', v.strip())])
+                settings.extend([x.strip().replace(r"\,", ",") for x in re.split(r'(?<!\\),', v.strip())])
 
             if len(settings) > 0:
                 if server in settings_dict:
@@ -111,6 +111,7 @@ OPTION = os.getenv("OPTION", "redispatch, httplog, dontlognull, forwardfor")
 RSYSLOG_DESTINATION = os.getenv("RSYSLOG_DESTINATION", "127.0.0.1")
 SKIP_FORWARDED_PROTO = os.getenv("SKIP_FORWARDED_PROTO")
 SSL_BIND_CIPHERS = os.getenv("SSL_BIND_CIPHERS")
+SSL_BIND_CIPHERSUITES = os.getenv("SSL_BIND_CIPHERSUITES")
 SSL_BIND_OPTIONS = os.getenv("SSL_BIND_OPTIONS")
 STATS_AUTH = os.getenv("STATS_AUTH", "stats:stats")
 STATS_PORT = os.getenv("STATS_PORT", "1936")

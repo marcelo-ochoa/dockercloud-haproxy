@@ -7,7 +7,7 @@ from haproxy.config import EXTRA_BIND_SETTINGS, EXTRA_FRONTEND_SETTINGS, MONITOR
 def check_require_default_route(routes, routes_added):
     require_default_route = False
     all_routes = []
-    for route_list in routes.itervalues():
+    for route_list in routes.values():
         all_routes.extend(route_list)
     if len(routes_added) < len(all_routes):
         require_default_route = True
@@ -47,7 +47,7 @@ def config_frontend_with_virtual_host(vhosts, ssl_bind_string):
             frontend_section.extend(acl_rule)
 
         frontend_dict[port] = frontend_section
-    for port, frontend_section in frontend_dict.iteritems():
+    for port, frontend_section in frontend_dict.items():
         cfg["frontend port_%s" % port] = frontend_section
     return cfg, monitor_uri_configured
 
@@ -70,9 +70,9 @@ def calculate_host_rules(port, rule_counter, host):
     host_rules = []
     if "*" in host:
         host_rules.append("acl host_rule_%d hdr_reg(host) -i ^%s$" % (
-            rule_counter, host.replace(".", "\.").replace("*", ".*")))
+            rule_counter, host.replace(".", r"\.").replace("*", ".*")))
         host_rules.append("acl host_rule_%d_port hdr_reg(host) -i ^%s:%s$" % (
-            rule_counter, host.replace(".", "\.").replace("*", ".*"), port))
+            rule_counter, host.replace(".", r"\.").replace("*", ".*"), port))
     elif host:
         host_rules.append("acl host_rule_%d hdr(host) -i %s" % (rule_counter, host))
         host_rules.append("acl host_rule_%d_port hdr(host) -i %s:%s" % (rule_counter, host, port))
@@ -84,7 +84,7 @@ def calculate_path_rules(path, rule_counter):
     if "*" in path:
         path_rules.append(
             "acl path_rule_%d path_reg -i ^%s$" % (
-                rule_counter, path.replace(".", "\.").replace("*", ".*")))
+                rule_counter, path.replace(".", r"\.").replace("*", ".*")))
     elif path:
         path_rules.append("acl path_rule_%d path -i %s" % (rule_counter, path))
     return path_rules

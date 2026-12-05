@@ -1,6 +1,6 @@
 import unittest
 
-import mock
+from unittest import mock
 
 from haproxy.helper import frontend_helper
 from haproxy.helper.frontend_helper import *

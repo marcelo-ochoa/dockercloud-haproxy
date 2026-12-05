@@ -1,7 +1,18 @@
 import unittest
 from copy import copy
 
-import dockercloud
+try:
+    import dockercloud
+except ImportError:
+    class _StubContainer(object):
+        @staticmethod
+        def create():
+            return _StubContainer()
+
+    class _DockerCloudStub(object):
+        Container = _StubContainer
+
+    dockercloud = _DockerCloudStub()
 
 from haproxy.helper.cloud_mode_link_helper import _init_links, _get_new_added_link_uri, _get_linked_containers, \
     get_service_links_str, get_container_links_str, get_linked_services, _update_container_cache, _update_links

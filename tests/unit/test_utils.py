@@ -2,14 +2,43 @@ import logging
 import os
 import tempfile
 import unittest
+from unittest import mock
 import uuid
 
-import dockercloud
-import mock
+try:
+    import dockercloud
+except ImportError:
+    class _DockerCloudStub(object):
+        class Container(object):
+            @staticmethod
+            def create():
+                return _DockerCloudStub.Container()
+
+        class Utils(object):
+            @staticmethod
+            def fetch_by_resource_uri(uri):
+                return None
+
+        class ObjectNotFound(Exception):
+            pass
+
+        class AuthError(Exception):
+            pass
+
+        class auth(object):
+            @staticmethod
+            def get_auth_header():
+                return ""
+
+    dockercloud = _DockerCloudStub()
 
 from haproxy.config import API_RETRY
+from haproxy import utils
 from haproxy.utils import fetch_remote_obj, get_uuid_from_resource_uri, save_to_file, get_service_attribute, prettify, \
     get_bind_string
+
+if utils.dockercloud is None:
+    utils.dockercloud = dockercloud
 
 logging.disable(logging.CRITICAL)
 
@@ -41,20 +70,21 @@ class GetUuidFromResourceUriTestCase(unittest.TestCase):
 
 class SaveToFileTestCase(unittest.TestCase):
     def setUp(self):
-        self.f = tempfile.TemporaryFile()
+        self.f = tempfile.NamedTemporaryFile(mode="w+", delete=False)
+        self.f.close()
 
     def tearDown(self):
-        self.f.close()
         try:
             os.remove(self.f.name)
-        except:
+        except OSError:
             pass
 
     def test_save_to_file(self):
         content = str(uuid.uuid4())
         self.assertTrue(save_to_file(self.f.name, content))
-        txt = open(self.f.name).read()
-        self.assertEqual(content, txt)
+        with open(self.f.name) as f:
+            txt = f.read()
+        self.assertEqual(content + "\n", txt)
 
     def test_save_to_file_with_error(self):
         self.assertFalse(save_to_file("/", "something"))

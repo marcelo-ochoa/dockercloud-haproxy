@@ -1,9 +1,12 @@
 import logging
 import time
 
-import dockercloud
+try:
+    import dockercloud
+except ImportError:
+    dockercloud = None
 
-import config
+from haproxy import config
 
 logger = logging.getLogger("haproxy")
 
@@ -11,7 +14,7 @@ invalid_auth_headers = set()
 
 
 def fetch_remote_obj(uri):
-    if not uri:
+    if not uri or dockercloud is None:
         return None
 
     auth_header = str(dockercloud.auth.get_auth_header())
@@ -67,7 +70,7 @@ def get_service_attribute(details, attr_name, service_alias=None):
             return None
     else:
         # Randomly pick a None value from the linked service
-        for _service_alias in details.iterkeys():
+        for _service_alias in details.keys():
             try:
                 if details[_service_alias][attr_name]:
                     return details[_service_alias][attr_name]
@@ -81,3 +84,10 @@ def get_bind_string(enable_ssl, port_num, ssl_bind_string, bind_settings):
     if enable_ssl:
         bind_string = " ".join([bind_string.strip(), ssl_bind_string])
     return bind_string.strip()
+
+
+def docker_client(environment=None):
+    import docker as docker_sdk
+
+    client = docker_sdk.from_env(environment=environment)
+    return client.api

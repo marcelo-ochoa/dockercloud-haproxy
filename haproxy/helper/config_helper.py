@@ -14,6 +14,12 @@ def config_ssl_bind_ciphers(ssl_bind_ciphers):
         statements.append("ssl-default-bind-ciphers %s" % ssl_bind_ciphers)
     return statements
 
+def config_ssl_bind_ciphersuites(ssl_bind_ciphersuites):
+    statements = []
+    if ssl_bind_ciphersuites:
+        statements.append("ssl-default-bind-ciphersuites %s" % ssl_bind_ciphersuites)
+    return statements
+
 
 def config_extra_settings(extra_settings):
     statements = []
@@ -22,7 +28,7 @@ def config_extra_settings(extra_settings):
         for _setting in settings:
             setting = _setting.strip()
             if setting:
-                statements.append(setting.replace("\,", ","))
+                statements.append(setting.replace(r"\,", ","))
     return statements
 
 

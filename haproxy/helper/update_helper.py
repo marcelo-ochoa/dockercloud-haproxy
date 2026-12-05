@@ -24,7 +24,7 @@ def run_reload(old_process, timeout=int(RELOAD_TIMEOUT)):
     if old_process:
         # Config check
         p = subprocess.Popen(HAPROXY_CONFIG_CHECK_COMMAND, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE)
+                             stderr=subprocess.PIPE, text=True)
         output, err = p.communicate()
         if p.returncode != 0:
             logger.error("Config check failed. NOT reloading haproxy: %s - %s" % (err, output))

@@ -1,23 +1,25 @@
 import copy
+import logging
+import re
 import time
 from collections import OrderedDict
 
 import gevent
-from compose.cli.docker_client import docker_client
 
-import config
-import helper.backend_helper as BackendHelper
-import helper.cloud_mode_link_helper as CloudModeLinkHelper
-import helper.compose_mode_link_helper as ComposeModeLinkHelper
-import helper.config_helper as ConfigHelper
-import helper.frontend_helper as FrontendHelper
-import helper.ssl_helper as SslHelper
-import helper.swarm_mode_link_helper as SwarmModeLinkHelper
-import helper.tcp_helper as TcpHelper
-import helper.update_helper as UpdateHelper
+from haproxy import config
+from haproxy.helper import backend_helper as BackendHelper
+from haproxy.helper import cloud_mode_link_helper as CloudModeLinkHelper
+from haproxy.helper import compose_mode_link_helper as ComposeModeLinkHelper
+from haproxy.helper import config_helper as ConfigHelper
+from haproxy.helper import frontend_helper as FrontendHelper
+from haproxy.helper import ssl_helper as SslHelper
+from haproxy.helper import swarm_mode_link_helper as SwarmModeLinkHelper
+from haproxy.helper import tcp_helper as TcpHelper
+from haproxy.helper import update_helper as UpdateHelper
 from haproxy.config import *
 from haproxy.parser import LegacySpecs, NewSpecs
-from utils import fetch_remote_obj, prettify, save_to_file, get_service_attribute, get_bind_string
+from haproxy.utils import fetch_remote_obj, prettify, save_to_file, get_service_attribute, get_bind_string, \
+    docker_client
 
 logger = logging.getLogger("haproxy")
 
@@ -257,6 +259,7 @@ class Haproxy(object):
 
         statements.extend(ConfigHelper.config_ssl_bind_options(SSL_BIND_OPTIONS))
         statements.extend(ConfigHelper.config_ssl_bind_ciphers(SSL_BIND_CIPHERS))
+        statements.extend(ConfigHelper.config_ssl_bind_ciphersuites(SSL_BIND_CIPHERSUITES))
         statements.extend(ConfigHelper.config_extra_settings(EXTRA_GLOBAL_SETTINGS))
         if EXTRA_GLOBAL_SETTINGS_FILE:
             try:
@@ -275,13 +278,12 @@ class Haproxy(object):
         cfg = OrderedDict()
         bind = " ".join([STATS_PORT, EXTRA_BIND_SETTINGS.get(STATS_PORT, "")])
         cfg["frontend stats"] = ["bind :%s" % bind.strip(),
-                               "option http-use-htx",
                                "http-request use-service prometheus-exporter if { path /metrics }",
                                "stats enable",
                                "stats uri /stats",
                                "stats refresh 10s",
                                "stats hide-version",
-                               "stats realm Haproxy\ Statistics",
+                               r"stats realm Haproxy\ Statistics",
                                "stats auth %s" % STATS_AUTH]
         return cfg
 
@@ -316,8 +318,8 @@ class Haproxy(object):
                 if auth.strip():
                     terms = auth.strip().split(":", 1)
                     if len(terms) == 2:
-                        username = terms[0].replace("\,", ",")
-                        password = terms[1].replace("\,", ",")
+                        username = terms[0].replace(r"\,", ",")
+                        password = terms[1].replace(r"\,", ",")
                         userlist.append("user %s %s %s" % (username, type, password))
         return userlist
 
@@ -340,7 +342,7 @@ class Haproxy(object):
 
         tcp_ports = TcpHelper.get_tcp_port_list(details, services_aliases)
 
-        for tcp_port in set(tcp_ports):
+        for tcp_port in sorted(set(tcp_ports)):
             tcp_section, port_num = self._get_tcp_section(details, services_aliases, tcp_port)
             self.tcp_ports.add(port_num)
             cfg["listen port_%s" % port_num] = tcp_section

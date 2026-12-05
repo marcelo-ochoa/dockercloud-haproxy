@@ -1,7 +1,7 @@
 import logging
 import unittest
 
-import mock
+from unittest import mock
 
 from haproxy import config
 from haproxy.eventhandler import on_cloud_event

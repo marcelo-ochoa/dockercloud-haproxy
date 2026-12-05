@@ -8,22 +8,24 @@ import sys
 import signal
 import gevent
 import time
-import dockercloud
-from compose.cli.docker_client import docker_client
+try:
+    import dockercloud
+except ImportError:
+    dockercloud = None
 from gevent import queue
 
-import config
-from config import DEBUG, PID_FILE, HAPROXY_CONTAINER_URI, HAPROXY_SERVICE_URI, API_AUTH
-from eventhandler import on_user_reload, listen_docker_events_compose_mode, listen_dockercloud_events, \
+from haproxy import config
+from haproxy.config import DEBUG, PID_FILE, HAPROXY_CONTAINER_URI, HAPROXY_SERVICE_URI, API_AUTH, RunningMode
+from haproxy.eventhandler import on_user_reload, listen_docker_events_compose_mode, listen_dockercloud_events, \
     polling_service_status_swarm_mode
 from haproxy import __version__
-import haproxycfg
-from haproxycfg import add_haproxy_run_task, run_haproxy, Haproxy
-from utils import save_to_file
-from config import RunningMode
+from haproxy import haproxycfg
+from haproxy.haproxycfg import add_haproxy_run_task, run_haproxy, Haproxy
+from haproxy.utils import save_to_file, docker_client
 
-dockercloud.user_agent = "dockercloud-haproxy/%s" % __version__
-dockercloud.api_timeout = 15
+if dockercloud is not None:
+    dockercloud.user_agent = "dockercloud-haproxy/%s" % __version__
+    dockercloud.api_timeout = 15
 
 logger = logging.getLogger("haproxy")
 
@@ -44,8 +46,9 @@ def main():
 
     config.RUNNING_MODE = check_running_mode(HAPROXY_CONTAINER_URI, HAPROXY_SERVICE_URI, API_AUTH)
 
-    gevent.signal(signal.SIGUSR1, on_user_reload)
-    gevent.signal(signal.SIGTERM, sys.exit)
+    signal_handler = getattr(gevent, "signal_handler", None) or gevent.signal
+    signal_handler(signal.SIGUSR1, on_user_reload)
+    signal_handler(signal.SIGTERM, sys.exit)
 
     gevent.spawn(run_haproxy)
 

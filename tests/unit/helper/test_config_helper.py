@@ -17,7 +17,7 @@ class ConfigHelperTestCase(unittest.TestCase):
         self.assertEqual(["abc"], config_extra_settings("abc"))
         self.assertEqual(["abc", "def", "abc"], config_extra_settings("abc, def  ,abc  "))
         self.assertEqual(["abc", "def", "abc"], config_extra_settings("abc, def  ,abc  "))
-        self.assertEqual(["ab,c", "def", "abc"], config_extra_settings("ab\,c, def  ,abc  "))
+        self.assertEqual(["ab,c", "def", "abc"], config_extra_settings(r"ab\,c, def  ,abc  "))
 
     def test_config_option(self):
         self.assertEqual([], config_option(""))

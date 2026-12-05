@@ -78,14 +78,14 @@ class TcpHelperTestCase(unittest.TestCase):
                   'WEB': [{'container_name': 'WEB_1', 'proto': 'tcp', 'port': '22', 'addr': '10.7.0.4'},
                           {'container_name': 'WEB_2', 'proto': 'tcp', 'port': '22', 'addr': '10.7.0.5'}]}
         tcp_routes, routes_added = get_tcp_routes(details, routes, '22', '22')
-        self.assertEqual(['server WEB_1 10.7.0.4:22 checked',
-                          'server WEB_2 10.7.0.5:22 checked',
-                          'server HW_1 10.7.0.2:22 check inter 2000 rise 2 fall 3',
-                          'server HW_2 10.7.0.3:22 check inter 2000 rise 2 fall 3'], tcp_routes)
-        self.assertEqual([{'addr': '10.7.0.4', 'container_name': 'WEB_1', 'port': '22', 'proto': 'tcp'},
-                          {'addr': '10.7.0.5', 'container_name': 'WEB_2', 'port': '22', 'proto': 'tcp'},
-                          {'addr': '10.7.0.2', 'container_name': 'HW_1', 'port': '22', 'proto': 'tcp'},
-                          {'addr': '10.7.0.3', 'container_name': 'HW_2', 'port': '22', 'proto': 'tcp'}], routes_added)
+        self.assertEqual(['server HW_1 10.7.0.2:22 check inter 2000 rise 2 fall 3',
+                          'server HW_2 10.7.0.3:22 check inter 2000 rise 2 fall 3',
+                          'server WEB_1 10.7.0.4:22 checked',
+                          'server WEB_2 10.7.0.5:22 checked'], tcp_routes)
+        self.assertEqual([{'addr': '10.7.0.2', 'container_name': 'HW_1', 'port': '22', 'proto': 'tcp'},
+                          {'addr': '10.7.0.3', 'container_name': 'HW_2', 'port': '22', 'proto': 'tcp'},
+                          {'addr': '10.7.0.4', 'container_name': 'WEB_1', 'port': '22', 'proto': 'tcp'},
+                          {'addr': '10.7.0.5', 'container_name': 'WEB_2', 'port': '22', 'proto': 'tcp'}], routes_added)
 
     def test_get_healthcheck_string(self):
         details = {'HW': {'tcp_ports': ['22']},
@@ -139,7 +139,7 @@ class TcpHelperTestCase(unittest.TestCase):
 
     def test_get_tcp_extra_settings(self):
         details = {"HELLO": {"extra_settings": "abc, def , ghi   "},
-                   "WORLD": {"extra_settings": "abc, de\,f,abc"}}
+                   "WORLD": {"extra_settings": r"abc, de\,f,abc"}}
 
         self.assertEqual(["abc", "de,f"], get_tcp_extra_settings(details, ["WORLD"]))
         self.assertEqual(["abc", "def", "ghi", "de,f"], get_tcp_extra_settings(details, ["HELLO", "WORLD"]))

@@ -21,16 +21,16 @@ class SpecsTestCase(unittest.TestCase):
                         {'service_alias': 'HW', 'path': '', 'host': 'b.com', 'scheme': 'http', 'port': '80'}]
 
         specs._merge_services_with_same_vhost()
-        self.assertEqual({'WORLD': {'virtual_host_str': 'a.com'}, 'HW': {'virtual_host_str': 'b.com'}}, specs.details)
-        self.assertEqual(["WORLD", "HW"], specs.service_aliases)
-        self.assertEqual({'WORLD': [{'addr': '10.7.0.6', 'proto': 'http', 'port': '80', 'container_name': 'WORLD_1'},
-                                    {'addr': '10.7.0.7', 'proto': 'http', 'port': '80', 'container_name': 'WORLD_2'},
-                                    {'addr': '10.7.0.4', 'proto': 'http', 'port': '80', 'container_name': 'HELLO_1'},
-                                    {'addr': '10.7.0.5', 'proto': 'http', 'port': '80', 'container_name': 'HELLO_2'}],
+        self.assertEqual({'HELLO': {'virtual_host_str': 'a.com'}, 'HW': {'virtual_host_str': 'b.com'}}, specs.details)
+        self.assertEqual(["HELLO", "HW"], specs.service_aliases)
+        self.assertEqual({'HELLO': [{'addr': '10.7.0.4', 'proto': 'http', 'port': '80', 'container_name': 'HELLO_1'},
+                                    {'addr': '10.7.0.5', 'proto': 'http', 'port': '80', 'container_name': 'HELLO_2'},
+                                    {'addr': '10.7.0.6', 'proto': 'http', 'port': '80', 'container_name': 'WORLD_1'},
+                                    {'addr': '10.7.0.7', 'proto': 'http', 'port': '80', 'container_name': 'WORLD_2'}],
                           'HW': [{'addr': '10.7.0.2', 'proto': 'http', 'port': '80', 'container_name': 'HW_1'},
                                  {'addr': '10.7.0.3', 'proto': 'http', 'port': '80', 'container_name': 'HW_2'}]},
                          specs.routes)
-        self.assertEqual([{'path': '', 'host': 'a.com', 'scheme': 'http', 'service_alias': 'WORLD', 'port': '80'},
+        self.assertEqual([{'path': '', 'host': 'a.com', 'scheme': 'http', 'service_alias': 'HELLO', 'port': '80'},
                           {'path': '', 'host': 'b.com', 'scheme': 'http', 'service_alias': 'HW', 'port': '80'}],
                          specs.vhosts)
 

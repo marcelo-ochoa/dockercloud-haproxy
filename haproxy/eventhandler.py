@@ -3,15 +3,17 @@ import logging
 import os
 import time
 
-import dockercloud
-from compose.cli.docker_client import docker_client
+try:
+    import dockercloud
+except ImportError:
+    dockercloud = None
 from docker.errors import APIError
 
-import config
-import helper.cloud_mode_link_helper
-import helper.swarm_mode_link_helper as SwarmModeLinkHelper
-from haproxycfg import add_haproxy_run_task, Haproxy
-from utils import get_uuid_from_resource_uri
+from haproxy import config
+from haproxy.helper import cloud_mode_link_helper
+from haproxy.helper import swarm_mode_link_helper as SwarmModeLinkHelper
+from haproxy.haproxycfg import add_haproxy_run_task, Haproxy
+from haproxy.utils import get_uuid_from_resource_uri, docker_client
 
 logger = logging.getLogger("haproxy")
 
@@ -39,7 +41,7 @@ def on_cloud_event(message):
 
 
 def on_websocket_open():
-    helper.cloud_mode_link_helper.LINKED_CONTAINER_CACHE.clear()
+    cloud_mode_link_helper.LINKED_CONTAINER_CACHE.clear()
     add_haproxy_run_task("Websocket open")
 
 
@@ -58,6 +60,9 @@ def on_cloud_error(e):
 
 
 def listen_dockercloud_events():
+    if dockercloud is None:
+        logger.error("python-dockercloud is not installed; cannot listen to Docker Cloud events")
+        return
     events = dockercloud.Events()
     events.on_open(on_websocket_open)
     events.on_close(on_websocket_close)
@@ -111,7 +116,7 @@ def polling_service_status_swarm_mode():
             tasks = docker.tasks(filters={"desired-state": "running"})
             _, linked_tasks = SwarmModeLinkHelper.get_task_links(tasks, services, Haproxy.cls_service_id,
                                                                  Haproxy.cls_nets)
-            if cmp(Haproxy.cls_linked_tasks, linked_tasks) != 0:
+            if Haproxy.cls_linked_tasks != linked_tasks:
                 add_haproxy_run_task("Tasks are updated")
         except APIError as e:
             logger.info("Docker API error: %s" % e)

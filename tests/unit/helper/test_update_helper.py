@@ -1,6 +1,6 @@
 import unittest
 
-import mock
+from unittest import mock
 
 from haproxy.helper.update_helper import *
 

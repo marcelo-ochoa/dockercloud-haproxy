@@ -158,7 +158,7 @@ class BackendHelperTestCase(unittest.TestCase):
                    'web-b': {'hsts_max_age': ''},
                    'web-c': {}}
 
-        self.assertEqual(["rspadd Strict-Transport-Security:\ max-age=3h;\ includeSubDomains"],
+        self.assertEqual([r"rspadd Strict-Transport-Security:\ max-age=3h;\ includeSubDomains"],
                          get_hsts_max_age_setting(details, 'web-a'))
         self.assertEqual([], get_hsts_max_age_setting(details, 'web-b'))
         self.assertEqual([], get_hsts_max_age_setting(details, 'web-c'))
@@ -190,7 +190,7 @@ class BackendHelperTestCase(unittest.TestCase):
     def test_get_extra_settings_setting(self):
         details = {'web-a': {'extra_settings': "setting1 SETTING1"},
                    'web-b': {'extra_settings': "setting2 SETTING2, setting3 SETTING3"},
-                   'web-c': {'extra_settings': "set\,ting4 SETTING4,setting5 SETT\,ING5"},
+                   'web-c': {'extra_settings': r"set\,ting4 SETTING4,setting5 SETT\,ING5"},
                    'web-d': {'extra_settings': ""},
                    'web-e': {}}
 

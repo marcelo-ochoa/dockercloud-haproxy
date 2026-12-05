@@ -1,6 +1,6 @@
 import unittest
 
-import mock
+from unittest import mock
 
 from haproxy import haproxycfg
 from haproxy.haproxycfg import *
@@ -94,14 +94,14 @@ class HaproxyConfigSSLTestCase(unittest.TestCase):
         haproxy = Haproxy()
         haproxy.ssl_bind_string = ""
         haproxy._config_ssl()
-        self.assertEquals("ssl certs ssl cacerts", haproxy.ssl_bind_string)
+        self.assertEqual("ssl certs ssl cacerts", haproxy.ssl_bind_string)
 
         mock_certs.return_value = ""
         mock_cacerts.return_value = ""
         haproxy = Haproxy()
         haproxy.ssl_bind_string = ""
         haproxy._config_ssl()
-        self.assertEquals("", haproxy.ssl_bind_string)
+        self.assertEqual("", haproxy.ssl_bind_string)
 
     @mock.patch("haproxy.haproxycfg.SslHelper.save_certs")
     @mock.patch("haproxy.haproxycfg.SslHelper.get_extra_ssl_certs")
@@ -169,7 +169,7 @@ class HaproxyConfigUserListTestCase(unittest.TestCase):
         self.assertEqual(OrderedDict([('userlist haproxy_userlist', ['user us,er1 insecure-password pass,1',
                                                                      'user user2 insecure-password ',
                                                                      'user  insecure-password pass3'])]),
-                         Haproxy._config_userlist_section("us\,er1:pass\,1, user2:, :pass3", ""))
+                         Haproxy._config_userlist_section(r"us\,er1:pass\,1, user2:, :pass3", ""))
 
     @mock.patch.object(Specs, 'get_routes')
     @mock.patch.object(Specs, 'get_service_aliases')
@@ -207,13 +207,14 @@ class HaproxyConfigUserListTestCase(unittest.TestCase):
                    {'container_name': 'HW_2', 'proto': 'tcp', 'port': '22', 'addr': '10.7.0.3'},
                    {'container_name': 'HW_1', 'proto': 'tcp', 'port': '33', 'addr': '10.7.0.2'},
                    {'container_name': 'HW_2', 'proto': 'tcp', 'port': '33', 'addr': '10.7.0.3'}]}
-        self.assertEqual(OrderedDict([('listen port_33', ['bind :33',
+        self.assertEqual(OrderedDict([('listen port_22', ['bind :22',
+                                                          'mode tcp',
+                                                          'server HW_1 10.7.0.2:22 check',
+                                                          'server HW_2 10.7.0.3:22 check']),
+                                      ('listen port_33', ['bind :33',
                                                           'mode tcp',
                                                           'server HW_1 10.7.0.2:33 check',
-                                                          'server HW_2 10.7.0.3:33 check']),
-                                      ('listen port_22', ['bind :22', 'mode tcp',
-                                                          'server HW_1 10.7.0.2:22 check',
-                                                          'server HW_2 10.7.0.3:22 check'])]),
+                                                          'server HW_2 10.7.0.3:33 check'])]),
                          haproxy._config_tcp_sections())
 
         haproxy = Haproxy()
@@ -231,20 +232,20 @@ class HaproxyConfigUserListTestCase(unittest.TestCase):
                     {'container_name': 'WEB_1', 'proto': 'tcp', 'port': '44', 'addr': '10.7.0.4'},
                     {'container_name': 'WEB_2', 'proto': 'tcp', 'port': '44', 'addr': '10.7.0.5'}]}
 
-        self.assertEqual(OrderedDict([('listen port_33', ['bind :33',
+        self.assertEqual(OrderedDict([('listen port_22', ['bind :22',
+                                                          'mode tcp',
+                                                          'server HW_1 10.7.0.2:22 check',
+                                                          'server HW_2 10.7.0.3:22 check',
+                                                          'server WEB_1 10.7.0.4:22 check inter 2000 rise 2 fall 3',
+                                                          'server WEB_2 10.7.0.5:22 check inter 2000 rise 2 fall 3']),
+                                      ('listen port_33', ['bind :33',
                                                           'mode tcp',
                                                           'server HW_1 10.7.0.2:33 check',
                                                           'server HW_2 10.7.0.3:33 check']),
                                       ('listen port_44', ['bind :44',
                                                           'mode tcp',
                                                           'server WEB_1 10.7.0.4:44 check inter 2000 rise 2 fall 3',
-                                                          'server WEB_2 10.7.0.5:44 check inter 2000 rise 2 fall 3']),
-                                      ('listen port_22', ['bind :22',
-                                                          'mode tcp',
-                                                          'server WEB_1 10.7.0.4:22 check inter 2000 rise 2 fall 3',
-                                                          'server WEB_2 10.7.0.5:22 check inter 2000 rise 2 fall 3',
-                                                          'server HW_1 10.7.0.2:22 check',
-                                                          'server HW_2 10.7.0.3:22 check'])]),
+                                                          'server WEB_2 10.7.0.5:44 check inter 2000 rise 2 fall 3'])]),
                          haproxy._config_tcp_sections())
 
 

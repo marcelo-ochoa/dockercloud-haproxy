@@ -24,10 +24,10 @@ def get_backend_section(details, routes, vhosts, service_alias, routes_added):
 
 def get_backend_routes(route_setting, is_sticky, routes, routes_added, service_alias, details):
     backend_routes = []
-    for _service_alias, routes in routes.iteritems():
+    for _service_alias, _routes in routes.items():
         if not service_alias or _service_alias == service_alias:
             addresses_added = []
-            for route in routes:
+            for route in _routes:
                 # avoid adding those tcp routes adding http backends
                 if route in routes_added:
                     continue
@@ -128,7 +128,7 @@ def get_hsts_max_age_setting(details, service_alias):
     setting = []
     hsts_max_age = get_service_attribute(details, "hsts_max_age", service_alias)
     if hsts_max_age:
-        setting.append("rspadd Strict-Transport-Security:\ max-age=%s;\ includeSubDomains" % hsts_max_age)
+        setting.append(r"rspadd Strict-Transport-Security:\ max-age=%s;\ includeSubDomains" % hsts_max_age)
     return setting
 
 
@@ -157,7 +157,7 @@ def get_extra_settings_setting(details, service_alias):
         extra_settings = re.split(r'(?<!\\),', extra_settings_str)
         for extra_setting in extra_settings:
             if extra_setting.strip():
-                setting.append(extra_setting.strip().replace("\,", ","))
+                setting.append(extra_setting.strip().replace(r"\,", ","))
     return setting
 
 

@@ -1,2 +1,2 @@
-from legacy_parser import LegacySpecs
-from new_parser import NewSpecs
+from haproxy.parser.legacy_parser import LegacySpecs
+from haproxy.parser.new_parser import NewSpecs

@@ -1,13 +1,21 @@
 # dockercloud/haproxy
 
-## This specific branch allow you use {{.Task.Slot}} and {{.Service.Name}} in VIRTUAL_HOST environment definition to route to different services, also RSYSLOG_DESTINATION with multiples IP/servers separated by comma finally was updated to use ubuntu:22.04 base image and HA-Proxy version 2.4.22-0ubuntu0.22.04.1
-
-HAProxy image that balances between linked containers and, if launched in Docker Cloud or using Docker Compose v2,
+HAProxy image that balances between linked containers and, if launched in Docker Swarm or using Docker Compose v2,
 reconfigures itself when a linked cluster member redeploys, joins or leaves.
+
+##  Change Log from original fork
+
+- this specific fork allows using {{.Task.Slot}} and {{.Service.Name}} in VIRTUAL_HOST environment definition to route to different services
+- RSYSLOG_DESTINATION with multiples IP/servers separated by comma
+- updated to use ubuntu:24.04 base image and HA-Proxy version 2.8.30
+- python 2.7 replaced by python 3.10
+- new ciphersuites options using SSL_BIND_CIPHERSUITES environment variable to add custom SSL ciphers
+- default options defines eliptic algorithms for SSL/TLS to improve security and performance
+
 
 ## Version
 
-This project was tested against ubuntu:20.04 base image and HAProxy 2.0.13
+This project was tested against ubuntu:24.04 base image and HAProxy 2.8.30
 
 - `latest` is built against master branch
 - `staging` is built against staging branch
@@ -78,10 +86,13 @@ Docker 1.12 supports SwarmMode natively. `dockercloud/haproxy` will auto config 
 #### example of docker swarm mode support
 
     docker network create -d overlay proxy
-    docker service create --name haproxy --network proxy --mount target=/var/run/docker.sock,source=/var/run/docker.sock,type=bind -p 80:80 --constraint "node.role == manager" dockercloud/haproxy
-    docker service create -e SERVICE_PORTS="80" --name app --network proxy dockercloud/hello-world
+    docker service create --name haproxy --network proxy \
+       --mount target=/var/run/docker.sock,source=/var/run/docker.sock,type=bind \
+       -p 80:80 --constraint "node.role == manager" mochoa/dockercloud-haproxy:2.8.30
+    docker service create -e SERVICE_PORTS="80" --name app --network proxy nginx:latest
     docker service scale app=2
     docker service update --env-add VIRTUAL_HOST=web.org app
+    curl -v --resolve web.org:80:127.0.0.1 http://web.org/
 
 ### Running with Docker legacy links (Legacy Mode)
 
