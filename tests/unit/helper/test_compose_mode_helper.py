@@ -25,6 +25,7 @@ container1 = {u'ExecIDs': None,
                                                  u'STATS_PORT=1936', u'STATS_AUTH=stats:stats',
                                                  u'SSL_BIND_OPTIONS=no-sslv3',
                                                  u'SSL_BIND_CIPHERS=ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES128-SHA:DHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:AES128-GCM-SHA256:AES128-SHA256:AES128-SHA:AES256-GCM-SHA384:AES256-SHA256:AES256-SHA:DHE-DSS-AES128-SHA:DES-CBC3-SHA',
+                                                 u'SSL_BIND_CIPHERSUITES=TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256',
                                                  u'HEALTH_CHECK=check'],
                           u'ExposedPorts': {u'1936/tcp': {}, u'443/tcp': {}, u'80/tcp': {}}, u'OnBuild': None,
                           u'AttachStderr': False, u'Entrypoint': None, u'AttachStdout': False, u'OpenStdin': False},
@@ -354,9 +355,10 @@ class ComposeModeLinkHelperTestCase(unittest.TestCase):
                    {'value': u'redispatch, httplog, dontlognull, forwardfor', 'key': u'OPTION'},
                    {'value': u'connect 5000, client 50000, server 50000', 'key': u'TIMEOUT'},
                    {'value': u'1936', 'key': u'STATS_PORT'}, {'value': u'stats:stats', 'key': u'STATS_AUTH'},
-                   {'value': u'no-sslv3', 'key': u'SSL_BIND_OPTIONS'}, {
-                       'value': u'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES128-SHA:DHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:AES128-GCM-SHA256:AES128-SHA256:AES128-SHA:AES256-GCM-SHA384:AES256-SHA256:AES256-SHA:DHE-DSS-AES128-SHA:DES-CBC3-SHA',
-                       'key': u'SSL_BIND_CIPHERS'}, {'value': u'check', 'key': u'HEALTH_CHECK'}]
+                   {'value': u'no-sslv3', 'key': u'SSL_BIND_OPTIONS'}, 
+                   {'value': u'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES128-SHA:DHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:AES128-GCM-SHA256:AES128-SHA256:AES128-SHA:AES256-GCM-SHA384:AES256-SHA256:AES256-SHA:DHE-DSS-AES128-SHA:DES-CBC3-SHA', 'key': u'SSL_BIND_CIPHERS'}, 
+                   {'value': u'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256', 'key': u'SSL_BIND_CIPHERSUITES'}, 
+                   {'value': u'check', 'key': u'HEALTH_CHECK'}]
         self.assertEqual(envvars, get_container_envvars(container1))
 
     def test_get_link_compose_services(self):
